@@ -16,7 +16,7 @@
 
 **Fixed:**
 
-* Fixed running single `docs-on-dispatch` workflow on Github Action
+* remove branch qualifier from git check-news-item.yml workflow file
 
 **Security:**
 

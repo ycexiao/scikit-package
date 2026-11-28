@@ -1,6 +1,6 @@
 **Added:**
 
-* No news added: Add instructions about using ``package broadcast`` in macOS.
+* <news item>
 
 **Changed:**
 
@@ -16,7 +16,7 @@
 
 **Fixed:**
 
-* <news item>
+* Fixed CLI entry point generated with correct module path in `project.scripts`
 
 **Security:**
 

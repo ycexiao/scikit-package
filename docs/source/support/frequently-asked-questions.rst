@@ -174,13 +174,13 @@ Here are the steps you can follow to override the default values for Level 5 usa
     {
       "default_context":
         {
-            "maintainer_name": "<local-default-maintainer-name>",
-            "maintainer_email": "<local-default-maintainer-email>",
-            "maintainer_github_username": "<local-default-maintainer-github-username>",
+            "authors": "Your Name <you@example.org>",
+            "maintainers": "Your Name <you@example.org>",
+            "authorized_maintainer_github_username": "<local-default-maintainer-github-username>",
             "github_username_or_orgname": "<local-default-github-username-or-orgname>",
             "contributors": "<local-default-contributors-name>",
             "license_holders": "<local-default-license-holders-name>",
-            "project_name": "<local-default-project-name>",
+            "project_name": "<local-default-project-name>"
         }
     }
 
@@ -263,6 +263,60 @@ To exclude files globally, use ``globally-exclude``:
    global-exclude .DS_Store  # Exclude Mac filesystem artifacts.
    global-exclude __pycache__  # Exclude Python cache directories.
    global-exclude .git*  # Exclude git files and directories.
+
+.. _faq-runtime-data:
+
+How do I include data files that my package needs at runtime?
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Some packages need data files at runtime, such as pre-computed coefficients.
+This applies only to small data files that the code needs in order to run.
+Data used only for tests, examples, or documentation should not be shipped
+with the package. Place runtime data files inside your package under ``src``
+so they are installed together with the code:
+
+.. code-block:: text
+
+  ├── src
+  │   ├── <package_name>
+  │   │   ├── __init__.py
+  │   │   ├── functions.py
+  │   │   └── data
+  │   │       ├── coefficients.csv
+  │   │       └── table.xy
+
+The ``MANIFEST.in`` file in ``scikit-package`` already includes everything
+under ``src`` with ``graft src``. To make it explicit that these files must be
+installed with the package, also add the following to ``pyproject.toml``:
+
+.. code-block:: toml
+
+  [tool.setuptools.package-data]
+  "<package_name>" = ["data/*"]
+
+For a namespace package, use the full import name, e.g., ``"diffpy.labpdfproc"``.
+
+In your code, locate the files with ``importlib.resources.files``, the
+standard-library way to access data inside an installed package, instead of
+building paths from ``__file__``:
+
+.. code-block:: python
+
+  from importlib.resources import files
+
+  import numpy as np
+
+  data_dir = files("<package_name>") / "data"
+  coefficients = np.loadtxt(data_dir / "coefficients.csv", delimiter=",")
+
+``files()`` finds the data wherever the package is installed, whether from
+PyPI, conda-forge, or a local ``pip install .``. A path relative to the
+current working directory, such as ``"data/coefficients.csv"``, only works
+when the code is run from a particular directory.
+
+.. seealso::
+
+  For a working example, see https://github.com/diffpy/diffpy.labpdfproc/pull/216.
 
 Why have we decided to include test files in the PyPI source distribution?
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -456,14 +510,22 @@ GitHub Actions
 In Level 5, how do I set different Python versions for GitHub CI?
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-By default, GitHub CI uses the Python versions declared in the
-``Programming Language :: Python ::`` classifiers in ``pyproject.toml``.
+By default, GitHub CI uses ``requires-python`` in ``pyproject.toml``.
+Keep this field up to date when changing the package's Python support:
 
 .. code-block:: toml
 
-  'Programming Language :: Python :: 3.12'
-  'Programming Language :: Python :: 3.13'
-  'Programming Language :: Python :: 3.14'
+  [project]
+  requires-python = ">=3.11, <3.14"
+
+This example selects Python 3.11, 3.12, and 3.13. Automatic selection supports
+one-line ranges of the form ``>=3.x, <3.y``, with minor versions only.
+Other forms, including open-ended ranges and patch-specific constraints,
+stop the workflow with an error. Use explicit workflow versions when a
+different selection is needed.
+
+If ``requires-python`` is absent, CI uses the
+``Programming Language :: Python ::`` classifiers instead.
 
 You may override the Python versions above (those in ``pyproject.toml``)
 for GitHub CI workflows by specifying them directly in the workflow files:
@@ -496,7 +558,7 @@ for GitHub CI workflows by specifying them directly in the workflow files:
           headless: false
           python_version: 3.12
 
-3. Add ``python_versions`` in ``.github/workflows/_matrix-and-codecov-on-merge-to-main.yml``:
+3. Add ``python_versions`` in ``.github/workflows/matrix-and-codecov.yml``:
 
 .. code-block:: yaml
 
@@ -509,8 +571,9 @@ for GitHub CI workflows by specifying them directly in the workflow files:
           headless: false
           python_versions: "3.11,3.12"
 
-If no Python versions are provided in either ``pyproject.toml`` or the workflow
-files, the default Python version used in GitHub CI is |PYTHON_MAX_VERSION|.
+If neither source provides versions and there is no workflow override,
+CI uses the scikit-package default versions. Single-version jobs use the
+latest selected version.
 
 In Level 5, what are the workflows running in each pull request?
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -526,7 +589,7 @@ In Level 5, what are the workflows running in each pull request?
 In Level 5, I see that another workflow is running once a PR is merged to ``main``. What is it?
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-The workflow ``.github/workflows/matrix-and-codecov-on-merge-to-main.yml`` is triggered. The goal is to ensure the latest code is tested not only on Linux but also across multiple operating systems and Python versions. This workflow runs tests on macOS (both Apple Silicon and Intel chips), Linux, and Windows and against three different Python versions, including the latest configured version. To modify the Python versions used in the workflows, refer to :ref:`faq-github-actions-python-versions`.
+The workflow ``.github/workflows/matrix-and-codecov.yml`` is triggered. The goal is to ensure the latest code is tested not only on Linux but also across multiple operating systems and Python versions. This workflow runs tests on macOS (both Apple Silicon and Intel chips), Linux, and Windows and against three different Python versions, including the latest configured version. To modify the Python versions used in the workflows, refer to :ref:`faq-github-actions-python-versions`.
 
 .. note:: These workflow files call scripts located at https://github.com/scikit-package/release-scripts, which are centrally managed by the ``scikit-package`` development team. This centralized approach ensures that individual packages do not need to be updated separately when adding support for new Python versions or operating systems.
 
@@ -572,7 +635,7 @@ To do so, you can enter the ``run:`` command under the ``with:`` section in the 
       echo "Done installing <package-name>"
     ...
 
-- In Level 5, the relevant workflow files are ``.github/workflows/matrix-and-codecov-on-merge-to-main.yml`` and ``.github/workflows/tests-on-pr.yml``.
+- In Level 5, the relevant workflow files are ``.github/workflows/matrix-and-codecov.yml`` and ``.github/workflows/tests-on-pr.yml``.
 - In Level 4, the relevant workflow file is ``.github/workflows/_tests-on-pr-no-codecov-no-headless.yml``.
 
 Here we provide a bit more context on how the ``run:`` commands are used. The extra CLI commands are inserted into the reusable GitHub workflow under the ``Run extra user-defined CLI commands`` section of the reusable workflow file:
@@ -600,11 +663,11 @@ After this step, the reusable workflow then runs the ``pytest`` command. To see 
 I have a private repo and don't have a Codecov paid plan.  Can I modify the CI workflows for this situation?
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-By default, the workflows in ``tests-on-pr.yml`` and ``matrix-and-codecov-on-merge-to-main.yml`` will have a section that uploads the code coverage to Codecov, and CI will fail if unsuccessful. Codecov is available for free on public repositories but requires a paid plan to run on private repositories. In the latter case, if you would like to turn off Codecov, we offer an alternative CI workflow that runs the tests without it.
+By default, the workflows in ``tests-on-pr.yml`` and ``matrix-and-codecov.yml`` will have a section that uploads the code coverage to Codecov, and CI will fail if unsuccessful. Codecov is available for free on public repositories but requires a paid plan to run on private repositories. In the latter case, if you would like to turn off Codecov, we offer an alternative CI workflow that runs the tests without it.
 
-In addition to being able to customize additional commands to be run in the ``run:`` section (see :ref:`faq-github-actions-extra-cli-commands` above), you can also change the workflows that you want your repository to run. By default, ``scikit-package`` will run the ``tests-on-pr.yml`` and ``matrix-and-codecov-on-merge-to-main.yml`` workflows in the ``scikit-package/release-scripts`` repository. It is possible to override this default and run a different workflow for your CI if it is available in ``scikit-package/release-scripts``. For example, for the situation above we offer we offer ``tests-on-pr-no-codecov.yml`` and ``matrix-no-codecov-on-merge-to-main.yml`` which run the tests without Codecov.
+In addition to being able to customize additional commands to be run in the ``run:`` section (see :ref:`faq-github-actions-extra-cli-commands` above), you can also change the workflows that you want your repository to run. By default, ``scikit-package`` will run the ``tests-on-pr.yml`` and ``matrix-and-codecov.yml`` workflows in the ``scikit-package/release-scripts`` repository. It is possible to override this default and run a different workflow for your CI if it is available in ``scikit-package/release-scripts``. For example, for the situation above we offer we offer ``tests-on-pr-no-codecov.yml`` and ``matrix-no-codecov-on-merge-to-main.yml`` which run the tests without Codecov.
 
-To do so, you can modify the script that your workflow files are calling in the ``uses:`` section. Normally, you'd be calling the following in ``tests-on-pr.yml`` and ``matrix-and-codecov-on-merge-to-main.yml``, respectively.
+To do so, you can modify the script that your workflow files are calling in the ``uses:`` section. Normally, you'd be calling the following in ``tests-on-pr.yml`` and ``matrix-and-codecov.yml``, respectively.
 
 .. code-block:: yaml
 
@@ -614,7 +677,7 @@ To do so, you can modify the script that your workflow files are calling in the 
 
   uses: scikit-package/release-scripts/.github/workflows/_matrix-and-codecov-on-merge-to-main.yml@v0
 
-Instead, call the following in ``tests-on-pr.yml`` and ``matrix-and-codecov-on-merge-to-main.yml``, respectively.
+Instead, call the following in ``tests-on-pr.yml`` and ``matrix-and-codecov.yml``, respectively.
 
 .. code-block:: yaml
 

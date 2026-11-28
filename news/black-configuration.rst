@@ -1,6 +1,6 @@
 **Added:**
 
-* No news added: Update a quick _build to build
+* Added black configuration load in pyproject.toml for linting workflow
 
 **Changed:**
 

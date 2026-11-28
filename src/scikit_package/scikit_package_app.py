@@ -4,7 +4,7 @@ from argparse import ArgumentParser
 from scikit_package.cli import add, create
 from scikit_package.cli.build import api_doc
 from scikit_package.cli.gh import broadcast_issue_to_repos
-from scikit_package.cli.update import cf
+from scikit_package.cli.update import conda_forge
 from scikit_package.version import __version__
 
 SKPKG_GITHUB_URL = "https://github.com/scikit-package/scikit-package"
@@ -140,6 +140,18 @@ def setup_subparsers(parser):
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
+    parser_black = subparsers_add.add_parser(
+        "black-toml",
+        help="Add the standard Black configuration to pyproject.toml.",
+        description=(
+            "Run black on all Python files in the package."
+            "By default, we would add the latest black configuration "
+            "into pyproject.toml.\n\n"
+            "Examples:\n"
+            "  package add black-toml\n"
+        ),
+    )
+    parser_black.set_defaults(func=add.black_config)
     parser_deprecation = subparsers_add.add_parser(
         "deprecation",
         help="Print a standardized docstring for deprecated functions.",
@@ -173,7 +185,7 @@ def setup_subparsers(parser):
     parser_update = parser.add_parser(
         "update", help="Update an existing scikit-package standard package."
     )
-    parser_update.set_defaults(func=cf.update)
+    parser_update.set_defaults(func=conda_forge.update)
     subparsers_update = parser_update.add_subparsers(
         dest="subcommand", required=False
     )
@@ -183,7 +195,7 @@ def setup_subparsers(parser):
             "Update conda-forge recipe meta.yml file after release.",
         ),
     ]
-    _add_subcommands(subparsers_update, update_commands, cf.update)
+    _add_subcommands(subparsers_update, update_commands, conda_forge.update)
     # "build" subparser
     parser_build = parser.add_parser("build", help="Build API docs")
     subparsers_build = parser_build.add_subparsers(
@@ -212,22 +224,21 @@ def setup_subparsers(parser):
             "url_to_repo_info entry of ~/.skpkgrc. "
             "See https://scikit-package.github.io/scikit-package/"
             "additional-functionalities/broadcast.html for details.\n"
-        )
-        + """Example of repos.json:
-{
-    "<repo1>": "https://github.come/<org-name>/<repo1>",
-    "<repo2>": "https://github.come/<org-name>/<repo2>",
-    "<repo3>": "https://github.come/<org-name>/<repo3>",
-    "<repo4>": "https://github.come/<org-name>/<repo4>"
-}
-Example of groups.json:
-{
-    "even_group" : ["<repo2>", "<repo4>"],
-    "odd_group" : ["<repo1>", "<repo3>"]
-}
-Example of usage:
-    package broadcast <issue-url> even_group
-""",
+            "Example of repos.json:\n"
+            "{\n"
+            '    "<repo1>": "https://github.come/<org-name>/<repo1>",\n'
+            '    "<repo2>": "https://github.come/<org-name>/<repo2>",\n'
+            '    "<repo3>": "https://github.come/<org-name>/<repo3>",\n'
+            '    "<repo4>": "https://github.come/<org-name>/<repo4>"\n'
+            "}\n"
+            "Example of groups.json:\n"
+            "{\n"
+            '    "even_group" : ["<repo2>", "<repo4>"],\n'
+            '    "odd_group" : ["<repo1>", "<repo3>"]\n'
+            "}\n"
+            "Example of usage:\n"
+            "    package broadcast <issue-url> even_group\n"
+        ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     _add_broadcast_args(parser_broadcast)

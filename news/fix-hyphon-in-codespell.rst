@@ -4,8 +4,7 @@
 
 **Changed:**
 
-* Updated pre-commit hook versions in pre-commit-config file.
-* Use the non-forked version of ``docformatter`` in pre-commit hooks.
+* Changed codespell files linking from underscore to hyphon linking
 
 **Deprecated:**
 

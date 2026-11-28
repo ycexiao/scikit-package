@@ -4,7 +4,7 @@
 
 **Changed:**
 
-* Changed `pre-commit` workflow from docformatter to ruff
+* <news item>
 
 **Deprecated:**
 
@@ -16,7 +16,7 @@
 
 **Fixed:**
 
-* <news item>
+* Fixed api-doc autobuild with distribution name
 
 **Security:**
 

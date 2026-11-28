@@ -1,6 +1,6 @@
 **Added:**
 
-* No news added: update sbillinge and bobleesj emails
+* Added a `pre-commit` test workflow for newly build package
 
 **Changed:**
 

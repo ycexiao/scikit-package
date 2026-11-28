@@ -1,6 +1,6 @@
 **Added:**
 
-* No news added: Update the documentation.
+* <news item>
 
 **Changed:**
 
@@ -16,7 +16,8 @@
 
 **Fixed:**
 
-* <news item>
+* Updated text for creating an env in the README to use a hyphen rather than an underscore
+  which is no longer group standard.
 
 **Security:**
 

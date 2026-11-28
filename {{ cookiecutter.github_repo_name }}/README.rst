@@ -15,8 +15,8 @@
 .. |Black| image:: https://img.shields.io/badge/code_style-black-black
         :target: https://github.com/psf/black
 
-.. |CI| image:: https://github.com/{{ cookiecutter.github_username_or_orgname }}/{{ cookiecutter.github_repo_name }}/actions/workflows/matrix-and-codecov-on-merge-to-main.yml/badge.svg
-        :target: https://github.com/{{ cookiecutter.github_username_or_orgname }}/{{ cookiecutter.github_repo_name }}/actions/workflows/matrix-and-codecov-on-merge-to-main.yml
+.. |CI| image:: https://github.com/{{ cookiecutter.github_username_or_orgname }}/{{ cookiecutter.github_repo_name }}/actions/workflows/matrix-and-codecov.yml/badge.svg
+        :target: https://github.com/{{ cookiecutter.github_username_or_orgname }}/{{ cookiecutter.github_repo_name }}/actions/workflows/matrix-and-codecov.yml
 
 .. |Codecov| image:: https://codecov.io/gh/{{ cookiecutter.github_username_or_orgname }}/{{ cookiecutter.github_repo_name }}/branch/main/graph/badge.svg
         :target: https://codecov.io/gh/{{ cookiecutter.github_username_or_orgname }}/{{ cookiecutter.github_repo_name }}
@@ -129,7 +129,7 @@ Before contributing, please read our `Code of Conduct <https://github.com/{{ coo
 Contact
 -------
 
-For more information on {{ cookiecutter.conda_pypi_package_dist_name }} please visit the project `web-page <https://{{ cookiecutter.github_username_or_orgname }}.github.io/>`_ or email the maintainers ``{{ cookiecutter.maintainer_names | expand_to_str_with_email(cookiecutter.maintainer_emails)}}``.
+For more information on {{ cookiecutter.conda_pypi_package_dist_name }} please visit the project `web-page <https://{{ cookiecutter.github_username_or_orgname }}.github.io/>`_ or contact the maintainers ``{{ cookiecutter.maintainers | expand_to_str_with_email }}``.
 
 Acknowledgements
 ----------------

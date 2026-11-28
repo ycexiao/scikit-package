@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=62.0", "setuptools-git-versioning>=2.0"]
+requires = ["setuptools>=77.0", "setuptools-git-versioning>=2.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -20,12 +20,13 @@ description = "A Python package standard and generator for scientific code. Use 
 keywords = ['Package template', 'open-source software']
 readme = "README.rst"
 requires-python = ">=3.12, <3.15"
+license = "BSD-3-Clause"
+license-files = ["LICENSE.rst"]
 classifiers = [
         'Development Status :: 5 - Production/Stable',
         'Environment :: Console',
         'Intended Audience :: Developers',
         'Intended Audience :: Science/Research',
-        'License :: OSI Approved :: BSD License',
         'Operating System :: MacOS :: MacOS X',
         'Operating System :: Microsoft :: Windows',
         'Operating System :: POSIX',
@@ -61,16 +62,14 @@ package = "scikit_package.scikit_package_app:main"
 scikit-package = "scikit_package.scikit_package_app:main"
 
 [tool.codespell]
-exclude-file = ".codespell/ignore_lines.txt"
-ignore-words = ".codespell/ignore_words.txt"
+exclude-file = ".codespell/ignore-lines.txt"
+ignore-words = ".codespell/ignore-words.txt"
 skip = "*.cif,*.dat"
 
-[tool.ruff]
-line-length = 79
-exclude = ["hooks/post_gen_project.py"]
-
-[tool.ruff.lint.pydocstyle]
-convention = "numpy"
+[tool.docformatter]
+recursive = true
+wrap-summaries = 72
+wrap-descriptions = 72
 
 [tool.black]
 line-length = 79
@@ -99,3 +98,6 @@ exclude = '''
 addopts = [
     "--ignore={{ cookiecutter.github_repo_name }}",
 ]
+
+[tool.coverage.run]
+omit = ["*/{{ cookiecutter.github_repo_name }}/*"]

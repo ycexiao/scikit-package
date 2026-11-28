@@ -1,6 +1,6 @@
 **Added:**
 
-* <news item>
+* Add FAQ entry on how to include data files needed at runtime and load them with ``importlib.resources.files``.
 
 **Changed:**
 
@@ -16,7 +16,7 @@
 
 **Fixed:**
 
-* fix post_gen hook: fall back to template default for unknown workflow_input keys
+* <news item>
 
 **Security:**
 

@@ -4,6 +4,21 @@ Release notes
 
 .. current developments
 
+0.3.1
+=====
+
+**Changed:**
+
+* Use PyCQA/docformatter to format python docstring.
+* Updated pre-commit hook versions in pre-commit-config file.
+
+**Fixed**:
+
+* Fixed running single docs-on-dispatch workflow on Github Action
+* Fix post_gen hook: fall back to template default for unknown workflow_input keys
+
+
+
 0.3.0
 =====
 

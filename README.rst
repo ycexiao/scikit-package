@@ -15,8 +15,8 @@
 .. |Black| image:: https://img.shields.io/badge/code_style-black-black
         :target: https://github.com/psf/black
 
-.. |CI| image:: https://github.com/scikit-package/scikit-package/actions/workflows/matrix-and-codecov-on-merge-to-main.yml/badge.svg
-        :target: https://github.com/scikit-package/scikit-package/actions/workflows/matrix-and-codecov-on-merge-to-main.yml
+.. |CI| image:: https://github.com/scikit-package/scikit-package/actions/workflows/matrix-and-codecov.yml/badge.svg
+        :target: https://github.com/scikit-package/scikit-package/actions/workflows/matrix-and-codecov.yml
 
 .. |Codecov| image:: https://codecov.io/gh/scikit-package/scikit-package/branch/main/graph/badge.svg
         :target: https://codecov.io/gh/scikit-package/scikit-package
@@ -83,10 +83,10 @@ To add "conda-forge" to the conda channels, run the following in a terminal. ::
         conda config --add channels conda-forge
 
 We want to install our packages in a suitable conda environment.
-The following creates and activates a new environment named ``skpkg_env`` ::
+The following creates and activates a new environment named ``skpkg-env`` ::
 
-        conda create -n skpkg_env scikit-package
-        conda activate skpkg_env
+        conda create -n skpkg-env scikit-package
+        conda activate skpkg-env
 
 To confirm that the installation was successful, type ::
 
@@ -96,7 +96,7 @@ The output should print the latest version displayed on the badges above.
 
 If the above does not work, you can use ``pip`` to download and install the latest release from
 `Python Package Index <https://pypi.python.org>`_.
-To install using ``pip`` into your ``skpkg_env`` environment, type ::
+To install using ``pip`` into your ``skpkg-env`` environment, type ::
 
         pip install scikit-package
 
@@ -119,7 +119,7 @@ How to cite ``scikit-package``
 
 If you use ``scikit-package`` to standardize your Python software, we would like you to cite scikit-package:
 
-  S. Lee and C. Myers and A. Yang and T. Zhang and S. J. L. Billinge, scikit-package - software packaging standards and roadmap for sharing reproducible scientific software (https://arxiv.org/abs/2507.03328)
+  S. Lee, C. Myers, A. Yang, T. Zhang, Y. Xiao and S. J. L. Billinge, scikit-package: software packaging standards and roadmap for sharing reproducible scientific software, *Digital Discovery*, 2026. https://doi.org/10.1039/d6dd00121a
 
 Support and Contribute
 ----------------------
@@ -128,10 +128,19 @@ If you see a bug or want to request a feature, please `report it as an issue <ht
 
 Feel free to fork the project and contribute. To install scikit-package
 in a development mode, with its sources being directly used by Python
-rather than copied to a package directory, use the following in the root
+rather than copied to a package directory, run the following in the root
 directory ::
 
-        pip install -e .
+        conda create -n scikit-package-env python=3.14 \
+            pip setuptools setuptools-git-versioning \
+            --file requirements/conda.txt \
+            --file requirements/tests.txt
+        conda activate scikit-package-env
+        pip install -e . --no-deps --no-build-isolation
+
+This installs every dependency from conda-forge and uses ``pip`` only to
+link your local source code into the environment, so nothing is
+downloaded from PyPI.
 
 To ensure code quality and to prevent accidental commits into the default branch, please set up the use of our pre-commit
 hooks.
